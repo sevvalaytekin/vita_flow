@@ -19,11 +19,11 @@ spring:
 security:
   jwt:
     secret: super_secret_jwt_key_that_is_long_enough_for_hs256_1234567890
-    access-ttl: 900   # 15 dk
+    access-ttl: 900 # 15 dk
 
   refresh-token:
     hash-secret: super_secret_refresh_token_key_1234567890
-    ttl: 604800       # 7 gün
+    ttl: 604800 # 7 gün
 
 # 🚀 SWAGGER (springdoc)
 springdoc:
@@ -37,7 +37,7 @@ springdoc:
     disable-swagger-default-url: true
 
   cache:
-    disabled: true   # 🔥 cache sorunu çözülür
+    disabled: true # 🔥 cache sorunu çözülür
 
 # (opsiyonel ama iyi)
 server:

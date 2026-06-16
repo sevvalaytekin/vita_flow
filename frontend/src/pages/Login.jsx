@@ -23,15 +23,15 @@ const Login = () => {
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e) => {//form submit işlemi
+    e.preventDefault();//sayfayı yenilemesini engellemek için
     dispatch(clearError());
     if (formData.email && formData.password) {
       const resultAction = await dispatch(loginAsync({ 
         email: formData.email, 
         password: formData.password 
       }));
-      
+      {console.log(resultAction);}
       if (loginAsync.fulfilled.match(resultAction)) {
         // Decode roles from JWT to determine redirect
         let roles = ['ROLE_USER'];

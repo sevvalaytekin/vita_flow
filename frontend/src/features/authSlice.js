@@ -41,7 +41,7 @@ export const loginAsync = createAsyncThunk(
         deviceId: getDeviceId(),
         ...credentials
       };
-      const response = await api.post('/v1/auth/login', payload);
+      const response = await api.post('/api/v1/auth/login', payload);
       return response.data;
     } catch (error) {
       const msg = extractErrorMessage(error, 'Giriş işlemi başarısız');
@@ -58,7 +58,7 @@ export const registerAsync = createAsyncThunk(
         tenantCode: 'DEFAULT',
         ...userData
       };
-      const response = await api.post('/v1/identity/register', payload);
+      const response = await api.post('/api/v1/identity/register', payload);
       return response.data;
     } catch (error) {
       const msg = extractErrorMessage(error, 'Kayıt işlemi başarısız');

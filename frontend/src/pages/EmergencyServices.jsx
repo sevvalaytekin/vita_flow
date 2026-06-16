@@ -49,10 +49,7 @@ const EmergencyServices = () => {
       })
       .then((data) => {
         if (!data.elements || data.elements.length === 0) {
-          setHospitals([]);
-          setLoading(false);
-          toast.warn('Yakınızda hastane bulunamadı.', { autoClose: 3000 });
-          return;
+          throw new Error('Yakınınızda hastane bulunamadı, örnek verilere geçiliyor.');
         }
 
         const results = data.elements
@@ -133,9 +130,48 @@ const EmergencyServices = () => {
       })
       .catch((err) => {
         console.error('Overpass API hatası:', err);
-        setLocationError('Hastane verisi alınamadı. Lütfen tekrar deneyin.');
+        setLocationError('Gerçek zamanlı hastane verisi alınamadı (API limiti dolmuş olabilir). Örnek hastaneler gösteriliyor.');
+        toast.warn('Canlı veriler alınamadı, test verileri kullanılıyor.');
+        
+        // Mock veriler oluştur
+        const mockHospitals = [
+          { name: "Şehir Hastanesi", lat: lat + 0.01, lon: lon + 0.01 },
+          { name: "Eğitim ve Araştırma Hastanesi", lat: lat - 0.015, lon: lon + 0.02 },
+          { name: "Acıbadem Hastanesi", lat: lat + 0.02, lon: lon - 0.01 },
+          { name: "Medipol Hastanesi", lat: lat - 0.02, lon: lon - 0.02 },
+          { name: "Devlet Hastanesi", lat: lat + 0.03, lon: lon + 0.005 }
+        ].map((h, i) => {
+          const dist = getDistance(lat, lon, h.lat, h.lon);
+          const timeMin = Math.max(1, Math.round(dist * 3.5));
+          const totalCap = Math.floor(Math.random() * 30) + 10;
+          const usedCap = Math.floor(Math.random() * totalCap);
+          const fullness = Math.round((usedCap / totalCap) * 100);
+          const queueCount = Math.floor(Math.random() * 15) + 1;
+          const score = Math.max(10, Math.round(100 - dist * 3 - fullness * 0.3));
+
+          let status = 'Uygun';
+          if (fullness > 80) status = 'Yoğun';
+          else if (fullness > 60) status = 'Orta Yoğun';
+
+          return {
+            id: `mock-${i}`,
+            name: h.name,
+            address: "Atatürk Mah. Lale Sok. No: 12, Merkez",
+            distance: `${dist.toFixed(1)} km`,
+            traffic: `${timeMin} dk`,
+            capacity: `${usedCap}/${totalCap}`,
+            queue: `${queueCount} kişi`,
+            fullness,
+            score,
+            status,
+            phone: "0532 123 45 67",
+            lat: h.lat,
+            lon: h.lon,
+          };
+        }).sort((a, b) => b.score - a.score);
+
+        setHospitals(mockHospitals);
         setLoading(false);
-        toast.error('Hastane verisi alınamadı.');
       });
   };
 
